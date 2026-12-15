@@ -1,0 +1,33 @@
+/*shorts hide the thumbnails, shelves, links, sidebar*/
+html.yt-block-shorts ytd-reel-shelf-renderer,
+html.yt-block-shorts ytd-rich-section-renderer:has(ytd-rich-shelf-renderer[is-shorts]),
+html.yt-block-shorts a[href^="/shorts/"],
+html.yt-block-shorts ytd-guide-entry-renderer:has(a[href="/shorts"]),
+html.yt-block-shorts ytd-mini-guide-entry-renderer[aria-label="Shorts"]{
+    display: none !important;
+}
+
+/*videos hide the thumbnails, shelves, links, sidebar*/
+html.yt-block-videos ytd-rich-item-renderer,
+html.yt-block-videos ytd-video-renderer,
+html.yt-block-videos ytd-compact-video-renderer,
+html.yt-block-videos ytd-rich-grid-media {
+    display: none !important;
+}
+
+/*Block all videos and shorts*/
+htme.yt-block-all body::after{
+    content: "Youtube is blocked. Turn this off to continue watching videos.";
+    position: fixed;
+    inset: 0;
+    z-index: 2147483647;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background-color: white;
+    color: black;
+    font: 600 24px system-ui, sans-serif;
+    text-align: center;
+    padding: 2rem;
+    
+}
