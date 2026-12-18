@@ -1,61 +1,69 @@
 function findMainVideo() {
-    const videos = [...document.querySelectorAll("video")];
-
-    return videos
-        .filter((v) => v.readyState > 0 && !v.disablePictureInPicture)
-        .sort((a, b) => (b.offsetWidth * b.offsetHeight) - (a.offsetWidth * a.offsetHeight))[0];
+  const videos = [...document.querySelectorAll("video")];
+  return videos
+    .filter(v => v.readyState > 0 && !v.disablePictureInPicture)
+    .sort((a, b) => (b.offsetWidth * b.offsetHeight) - (a.offsetWidth * a.offsetHeight))[0];
 }
 
 function addMiniPlayerButton() {
-    if (document.getElementById("mini-player-btn")) return;
+  if (document.getElementById("mini-player-host")) return;
 
-    const btn = document.getElementById("button");
-    btn.id = "mini-player-btn";
-    btn.textContent = "⧉ Mini Player";
-    Object.assign(btn.style, {
-        position: "fixed",
-        bottom: "20px",
-        right: "20px",
-        zIndex: "2147483647",
-        padding: "8px 14px",
-        background: "#222",
-        color: "#fff",
-        border: "none",
-        borderRadius: "6px",
-        cursor: "pointer",
-        fontSize: "14px",
-        boxShadow: "0 2px 8px rgba(0,0,0,0.3)"
-    });
+  // Shadow DOM keeps the page's CSS from restyling our button
+  const host = document.createElement("div");
+  host.id = "mini-player-host";
+  host.style.cssText = "position:fixed;bottom:20px;right:20px;z-index:2147483647;width:auto;height:auto;margin:0;padding:0;";
+  const shadow = host.attachShadow({ mode: "open" });
 
-    btn.addEventListener("click", async () => {
-        const video = findMainVideo();
-        if (!video) {
-            alert("No video found for Picture-in-Picture.");
-            return;
-        }
-        try {
-            if (document.pictureInPictureElement) {
-                await document.exitPictureInPicture();
-            } else {
-                await video.requestPictureInPicture();
-            }
-        } catch (err) {
-            console.error("Error entering/exiting Picture-in-Picture:", err);
-        }
-    });
+  shadow.innerHTML = `
+    <style>
+      :host { all: initial; }
+      button {
+        all: initial;
+        font-family: system-ui, sans-serif;
+        font-size: 14px;
+        line-height: 1;
+        padding: 8px 14px;
+        background: #222;
+        color: #fff;
+        border-radius: 6px;
+        cursor: pointer;
+        box-shadow: 0 2px 8px rgba(0,0,0,0.3);
+        display: inline-block;
+        width: auto;
+        height: auto;
+        position: static;
+      }
+      button:hover { background: #333; }
+    </style>
+    <button type="button">⧉ Mini Player</button>
+  `;
 
-    document.body.appendChild(btn);
-}
-
-if (document.readyState === "loading") {
-    document.addEventListener("DOMContentLoaded", addMiniPlayerButton);
-} else {
-    addMiniPlayerButton();
-}
-
-btn.addEventListener("click", async () => {
-    const pipWin = await documentPictureInPicture.requestWindow({width: 400, height: 225})
+  const btn = shadow.querySelector("button");
+  btn.addEventListener("click", async () => {
     const video = findMainVideo();
-    pipWin.document.body.append(video);
-    pipWin.focus();
-});
+    if (!video) {
+      alert("No video found on this page.");
+      return;
+    }
+    try {
+      if (document.pictureInPictureElement) {
+        await document.exitPictureInPicture();
+      } else {
+        await video.requestPictureInPicture();
+      }
+    } catch (err) {
+      console.error("Mini player failed:", err);
+    }
+  });
+
+  document.documentElement.appendChild(host);
+}
+
+// Add the button now, and again after YouTube's in-page navigation
+addMiniPlayerButton();
+document.addEventListener("yt-navigate-finish", addMiniPlayerButton);
+
+// Fallback for other single-page sites: re-add the button if it gets removed
+new MutationObserver(() => {
+  if (!document.getElementById("mini-player-host")) addMiniPlayerButton();
+}).observe(document.documentElement, { childList: true });
