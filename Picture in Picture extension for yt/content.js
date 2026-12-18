@@ -18,20 +18,21 @@ function addMiniPlayerButton() {
     <style>
       :host { all: initial; }
       button {
-        all: initial;
-        font-family: system-ui, sans-serif;
-        font-size: 14px;
-        line-height: 1;
-        padding: 8px 14px;
-        background: #222;
-        color: #fff;
-        border-radius: 6px;
-        cursor: pointer;
-        box-shadow: 0 2px 8px rgba(0,0,0,0.3);
-        display: inline-block;
-        width: auto;
-        height: auto;
-        position: static;
+        "position: fixed !important",
+        "top: auto !important",
+        "left: auto !important",
+        "bottom: 20px !important",
+        "right: 20px !important",
+        "width: max-content !important",
+        "height: auto !important",
+        "max-width: none !important",
+        "max-height: none !important",
+        "display: block !important",
+        "transform: none !important",
+        "margin: 0 !important",
+        "padding: 0 !important",
+        "z-index: 2147483647 !important",
+        "contain: layout style"
       }
       button:hover { background: #333; }
     </style>
