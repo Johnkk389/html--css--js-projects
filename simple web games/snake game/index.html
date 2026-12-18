@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="stylesheet" href="style.css">
+    <title>Snake Game</title>
+</head>
+<body>
+    <div id="score"> Score: 0</div>
+    <canvas id="gameCanvas" width="400" height="400"></canvas>
+    <div id="instructions">
+        <p>Use the arrow keys to control the snake.</p>
+        <p>Eat the red food to grow and increase your score.</p>
+        <p>Avoid hitting the walls or yourself!</p>
+    </div>
+    <button id="restartButton" onclick="location.reload()">Start Game</button>
+    <label for="speedControl" id="speed">Game Speed:</label>
+    <input type="range" id="speedControl" min="50" max="300" value="150" step="10" oninput="updateSpeed(this.value)">
+    <script>
+        const canvas = document.getElementById("gameCanvas");
+        const ctx = canvas.getContext("2d");
+        const scoreElement = document.getElementById("score");
+        const speedControl = document.getElementById("speedControl");
+        const speedLabel = document.getElementById("speed");
+
+        const box = 20;
+        const canvasSize = 400;
+
+        let snake = [{x: 200, y: 200}];
+        let direction = "RIGHT";
+        let nextDirection = "RIGHT";
+        let food = spawnFood();
+        let score = 0;
+        let gameOver = false;
+        let gameloop = null;
+
+        document.addEventListener("keydown", changeDirection);
+
+        function changeDirection(event){
+            const key = event.key;
+            if (key === "ArrowLeft" && direction !== "RIGHT") nextDirection = "LEFT";
+            else if (key === "ArrowUp" && direction !== "DOWN") nextDirection = "UP";
+            else if (key === "ArrowRight" && direction !== "LEFT") nextDirection = "RIGHT";
+            else if (key === "ArrowDown" && direction !== "UP") nextDirection = "DOWN";
+        }
+
+        function spawnFood(){
+            return {
+                x: Math.floor(Math.random() * (canvasSize / box)) * box,
+                y: Math.floor(Math.random() * (canvasSize / box)) * box
+            };
+        }
+
+        function collisions(head, body){
+            if (head.x < 0 || head.x >= canvasSize || head.y < 0 || head.y >= canvasSize) return true;
+            for (let i = 0; i < body.length; i++){
+                if (head.x === body[i].x && head.y === body[i].y) return true;
+            }
+            return false;
+        }
+
+        function drawGrid(){
+            ctx.strokeStyle = "lightgreen";
+            ctx.lineWidth = 1;
+
+            // vertical lines
+            for (let x = 0; x <= canvasSize; x += box){
+                ctx.beginPath();
+                ctx.moveTo(x + 0.5, 0);
+                ctx.lineTo(x + 0.5, canvasSize);
+                ctx.stroke();
+            }
+
+            // horizontal lines
+            for (let y = 0; y <= canvasSize; y += box){
+                ctx.beginPath();
+                ctx.moveTo(0, y + 0.5);
+                ctx.lineTo(canvasSize, y + 0.5);
+                ctx.stroke();
+            }
+        }
+
+        function draw(){
+            direction = nextDirection;
+
+            let headX = snake[0].x;
+            let headY = snake[0].y;
+
+            if (direction === "LEFT") headX -= box;
+            else if (direction === "UP") headY -= box;
+            else if (direction === "RIGHT") headX += box;
+            else if (direction === "DOWN") headY += box;
+
+            const newHead = {x: headX, y: headY};
+
+            if (collisions(newHead, snake)){
+                gameOver = true;
+                clearInterval(gameloop);
+                ctx.font = "30px Arial";
+                ctx.fillStyle = "white";
+                ctx.fillText("Game Over!", canvasSize / 4, canvasSize / 2);
+                return;
+            }
+
+            snake.unshift(newHead);
+
+            if (headX === food.x && headY === food.y){
+                score += 10;
+                scoreElement.textContent = "Score: " + score;
+                food = spawnFood();
+            } else {
+                snake.pop();
+            }
+
+            ctx.fillStyle = "green";
+            ctx.fillRect(0, 0, canvasSize, canvasSize);
+            drawGrid();
+            ctx.fillStyle = "red";
+            ctx.fillRect(food.x, food.y, box, box);
+
+            for (let i = 0; i < snake.length; i++){
+                ctx.fillStyle = (i === 0) ? "blue" : "white";
+                ctx.fillRect(snake[i].x, snake[i].y, box, box);
+            }
+        }
+
+        // The slider's value is the delay in ms, so a higher value means slower.
+        // Subtracting from 350 makes the slider feel natural: right = faster.
+        function startGame(){
+            clearInterval(gameloop);
+            gameloop = setInterval(draw, 350 - Number(speedControl.value));
+        }
+
+        function updateSpeed(value){
+            speedLabel.textContent = "Game Speed:";
+            if (!gameOver) startGame();
+        }
+
+        startGame();
+    </script>
+</body>
+</html>
